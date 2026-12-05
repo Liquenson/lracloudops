@@ -1,5 +1,7 @@
 name: Stripe Payment Links Monitor
 
+permissions: {}
+
 on:
   schedule:
     - cron: '0 10 * * *'  # Every day at 10:00 UTC

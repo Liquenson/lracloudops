@@ -43,6 +43,15 @@ const reverseMap = Object.fromEntries(
 )
 
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
+const noindexPaths = new Set([
+  '/login',
+  '/dashboard',
+  '/payment-success',
+  '/es/login',
+  '/es/dashboard',
+  '/es/pago-exitoso',
+])
+const shouldNoindex = noindexPaths.has(currentPath)
 
 const enUrl = isES
   ? reverseMap[currentPath] || reverseMap[currentPath + '/'] || '/'
@@ -62,7 +71,7 @@ const esUrl = isES
     <!-- Primary Meta Tags -->
     <meta name="description" content={description} />
     <meta name="author" content="Ruben Liquenson — LRA CloudOps" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={shouldNoindex ? 'noindex, nofollow' : 'index, follow'} />
 
     <!-- Open Graph / LinkedIn / WhatsApp / Facebook -->
     <meta property="og:type" content="website" />
@@ -79,11 +88,6 @@ const esUrl = isES
         ? 'LRA CloudOps — Automatización DevOps con agentes especializados'
         : 'LRA CloudOps — DevOps automation with specialized agents'}
     />
-    <!-- Logo fallback for organization recognition -->
-    <meta property="og:image" content="https://lracloudops.com/og-image.png" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="LRA CloudOps logo" />
     <meta property="og:locale" content={isES ? 'es_ES' : 'en_US'} />
 
     <!-- Twitter / X Card -->
@@ -193,7 +197,7 @@ const esUrl = isES
     })} />
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#main-content" class="skip-link">{isES ? 'Saltar al contenido principal' : 'Skip to main content'}</a>
 
     <main id="main-content">
       <slot />

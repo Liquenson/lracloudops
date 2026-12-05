@@ -17,28 +17,76 @@ on:
         required: true
         default: '3'
 
+permissions: {}
+
 jobs:
   send-followup:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Send follow-up email via Resend
+        env:
+          CLIENT_EMAIL: ${{ inputs.client_email }}
+          CLIENT_NAME: ${{ inputs.client_name }}
+          REPO_SCANNED: ${{ inputs.repo_scanned }}
+          DAYS_SINCE_SCAN: ${{ inputs.days_since_scan }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
-          if [ "${{ github.event.inputs.days_since_scan }}" = "3" ]; then
-            SUBJECT="Following up on your lra scan report"
-            BODY="Hi ${{ github.event.inputs.client_name }},\n\nThree days ago we delivered the security audit for ${{ github.event.inputs.repo_scanned }}.\n\nWere you able to review the findings? If you need help implementing the remediation steps, we can help — fixed scope, fixed price from €249.\n\nReply to this email or visit https://lracloudops.com/contact\n\nRuben Liquenson\nLRA CloudOps"
-          else
-            SUBJECT="Infrastructure remediation support — LRA CloudOps"
-            BODY="Hi ${{ github.event.inputs.client_name }},\n\nOne week ago we scanned ${{ github.event.inputs.repo_scanned }}.\n\nIf the findings are relevant and you'd like ongoing security monitoring, our Platform Retainer includes monthly lra scan across all your repositories for €699/month — no long-term contract.\n\nhttps://lracloudops.com/pricing\n\nRuben Liquenson\nLRA CloudOps"
-          fi
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          import urllib.request
 
-          curl -s -X POST "https://api.resend.com/emails" \
-            -H "Authorization: Bearer ${{ secrets.RESEND_API_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d "{
-              \"from\": \"Ruben Liquenson <info@lracloudops.com>\",
-              \"to\": [\"${{ github.event.inputs.client_email }}\"],
-              \"subject\": \"$SUBJECT\",
-              \"text\": \"$(echo -e "$BODY")\"
-            }"
+          client_email = os.environ.get('CLIENT_EMAIL', '').strip()
+          client_name = re.sub(r'[\x00-\x1f\x7f]', ' ', os.environ.get('CLIENT_NAME', '')).strip()[:120]
+          repo = re.sub(r'[\x00-\x1f\x7f]', ' ', os.environ.get('REPO_SCANNED', '')).strip()[:150]
+          days = os.environ.get('DAYS_SINCE_SCAN', '')
+          api_key = os.environ.get('RESEND_API_KEY', '')
 
-          echo "Follow-up email sent to ${{ github.event.inputs.client_email }}" >> $GITHUB_STEP_SUMMARY
+          if days not in {'3', '7'}:
+              sys.exit('days_since_scan must be 3 or 7')
+          if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', client_email):
+              sys.exit('client_email is invalid')
+          if not repo or not api_key:
+              sys.exit('repo_scanned and RESEND_API_KEY are required')
+
+          if days == '3':
+              subject = 'Following up on your lra scan report'
+              body = (
+                  f'Hi {client_name},\n\nThree days ago we delivered the security audit for {repo}.\n\n'
+                  'Were you able to review the findings? If you need help implementing the remediation steps, '
+                  'we can help — fixed scope, fixed price from €249.\n\n'
+                  'Reply to this email or visit https://lracloudops.com/contact\n\n'
+                  'Ruben Liquenson\nLRA CloudOps'
+              )
+          else:
+              subject = 'Infrastructure remediation support — LRA CloudOps'
+              body = (
+                  f'Hi {client_name},\n\nOne week ago we scanned {repo}.\n\n'
+                  "If the findings are relevant and you'd like ongoing security monitoring, our Platform Retainer "
+                  'includes monthly lra scan across all your repositories for €699/month — no long-term contract.\n\n'
+                  'https://lracloudops.com/pricing\n\nRuben Liquenson\nLRA CloudOps'
+              )
+
+          payload = json.dumps({
+              'from': 'Ruben Liquenson <info@lracloudops.com>',
+              'to': [client_email],
+              'subject': subject,
+              'text': body,
+          }).encode()
+          request = urllib.request.Request(
+              'https://api.resend.com/emails',
+              data=payload,
+              headers={
+                  'Authorization': f'Bearer {api_key}',
+                  'Content-Type': 'application/json',
+              },
+              method='POST',
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              if not 200 <= response.status < 300:
+                  sys.exit(f'Resend request failed with HTTP {response.status}')
+          print('Follow-up email sent successfully.')
+          PY

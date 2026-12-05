@@ -1,5 +1,7 @@
 name: Sync GitHub data — daily rebuild
 
+permissions: {}
+
 on:
   schedule:
     - cron: '0 6 * * *'
@@ -10,8 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Cloudflare Pages rebuild
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
         run: |
-          curl -s -d "" "${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}"
+          set -euo pipefail
+          test -n "$DEPLOY_HOOK_URL"
+          curl --fail --silent --show-error --max-time 30 -d "" "$DEPLOY_HOOK_URL" --output /dev/null
           echo "Deploy triggered"
 
   health-check:
