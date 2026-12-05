@@ -50,14 +50,17 @@ import Layout from '../layouts/Layout.astro'
           value="LRA CloudOps — Waitlist request"
         />
         <label
+          for="waitlist-email"
           style="display: block; text-align: left; font-family: 'Red Hat Text', sans-serif; font-size: 0.875rem; font-weight: 600; color: #202124;"
         >
           Work email
         </label>
         <input
+          id="waitlist-email"
           type="email"
           name="email"
           required
+          autocomplete="email"
           placeholder="you@company.com"
           style="padding: 0.625rem 0.875rem; font-family: 'Red Hat Text', sans-serif; font-size: 0.9375rem; color: #202124; background: #FFFFFF; border: 1px solid #DADCE0; border-radius: 4px; outline: none; width: 100%; box-sizing: border-box;"
         />

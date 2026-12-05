@@ -2,10 +2,22 @@ import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 const CORE_ROUTES = ['/projects', '/services', '/pricing', '/about'] as const
+const ACCESSIBILITY_ROUTES = [
+  '/', '/about', '/audit', '/case-studies', '/contact', '/dashboard', '/login',
+  '/open-source', '/payment-success', '/pricing', '/privacy', '/projects',
+  '/projects/aws-devops-agent', '/projects/aws-terraform-devops',
+  '/projects/k8s-on-premise', '/projects/lra-ai-platform', '/security',
+  '/services', '/terms', '/es/', '/es/auditoria', '/es/casos-de-uso',
+  '/es/contacto', '/es/dashboard', '/es/login', '/es/open-source',
+  '/es/pago-exitoso', '/es/precios', '/es/privacidad', '/es/proyectos',
+  '/es/proyectos/aws-devops-agent', '/es/proyectos/aws-terraform-devops',
+  '/es/proyectos/k8s-on-premise', '/es/proyectos/lra-ai-platform',
+  '/es/seguridad', '/es/servicios', '/es/sobre-nosotros', '/es/terminos',
+] as const
 
 async function expectNoSeriousAccessibilityViolations(page: Page) {
   const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
     .analyze()
 
   const seriousOrCritical = results.violations.filter(
@@ -108,6 +120,17 @@ test.describe('LRA CloudOps — Core pages', () => {
     await expect(page.locator('#chat-toggle')).toBeVisible()
   })
 
+  test('Chat widget — opens, announces its state, and closes with Escape', async ({ page }) => {
+    await page.goto('/')
+    const toggle = page.locator('#chat-toggle')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('dialog', { name: 'LRA CloudOps' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(toggle).toBeFocused()
+  })
+
   for (const route of CORE_ROUTES) {
     test(`Navigation — ${route} responds successfully`, async ({ page }) => {
       const response = await page.goto(route)
@@ -116,19 +139,12 @@ test.describe('LRA CloudOps — Core pages', () => {
   }
 })
 
-test.describe('Accessibility — WCAG 2.1 AA', () => {
-  test('Home — no serious or critical accessibility violations', async ({ page }) => {
-    await page.goto('/')
-    await expectNoSeriousAccessibilityViolations(page)
-  })
-
-  test('Audit page — no serious or critical accessibility violations', async ({ page }) => {
-    await page.goto('/audit')
-    await expectNoSeriousAccessibilityViolations(page)
-  })
-
-  test('Services page — no serious or critical accessibility violations', async ({ page }) => {
-    await page.goto('/services')
-    await expectNoSeriousAccessibilityViolations(page)
-  })
+test.describe('Accessibility — WCAG 2.2 AA', () => {
+  for (const route of ACCESSIBILITY_ROUTES) {
+    test(`${route} — no serious or critical accessibility violations`, async ({ page }) => {
+      await page.goto(route)
+    await page.waitForTimeout(1000)
+      await expectNoSeriousAccessibilityViolations(page)
+    })
+  }
 })

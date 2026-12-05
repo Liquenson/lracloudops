@@ -2,7 +2,7 @@
 
 ## Overview
 
-lracloudops.com is a static site (Astro 6 + Cloudflare Pages)
+lracloudops.com is a static site (Astro 7 + Cloudflare Pages)
 with two external Cloudflare Workers and GitHub Actions automation.
 
 ## Site Architecture
@@ -29,9 +29,25 @@ Cloudflare Pages (lracloudops.com)
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
-| build.yml | push to main, PRs | astro check + astro build + page count |
-| smart-scan.yml | webhook / manual | Security audit + AI report |
-| sync-github.yml | daily 06:00 UTC | Force rebuild — refresh GitHub API data |
+| build.yml | push to `main` / `v3/clean-slate`; PRs to `main` | npm audit, ESLint, Astro check, static build, Playwright and page count |
+| lighthouse-weekly.yml | Monday 09:00 UTC / manual | Lighthouse audit against production |
+| seo-monitor.yml | Tuesday 07:00 UTC / manual | HTTP status, hreflang and security-header checks |
+| smart-scan.yml | Monday 08:00 UTC / manual | Repository scans using the `lra-ai-platform` scanner |
+| lead-nurturing.yml | manual | Resend follow-up email |
+| sync-github.yml | daily 06:00 UTC / manual | Trigger Cloudflare Pages rebuild and health check |
+| notify-lracloudops.yml | push to `main` / release | Trigger Cloudflare Pages rebuild |
+| stripe-monitor.yml | daily 10:00 UTC / manual | Check public payment-related pages |
+| auto-merge-dependabot.yml | Dependabot PR activity | Queue minor/patch auto-merge |
+
+## Runtime and build stack
+
+- Node.js engine: `>=22.23.4`; CI pins Node.js `22.23.4`.
+- Astro `7.4.14`, Vite `8.4.1`, Tailwind CSS and `@tailwindcss/vite` `4.3.5`.
+- `@astrojs/sitemap` `3.7.7`; static output is deployed by Cloudflare Pages without an Astro server adapter.
+- TypeScript `6.0.3`; `astro check` runs in CI.
+- English routes use the root path; Spanish routes use `/es/`.
+- Sitemap excludes login, dashboard and payment-success pages in both locales; those routes are marked `noindex`.
+- Cloudflare Pages headers and CSP are maintained in `public/_headers`.
 
 ## Data Flow
 
@@ -53,8 +69,8 @@ Runtime:
 
 ## Design System v4
 
-- Primary: #1A73E8
-- Text: #202124 / #5F6368
+- Primary: #1557B0 (hover #0D47A1)
+- Text: #202124 / #5F6368; muted text #555B63
 - Border: #DADCE0 / Background: #F8F9FA
 - Success: #137333 / Warning: #F29900 / Error: #C5221F
 - Fonts: Red Hat Display + Red Hat Text + Red Hat Mono
@@ -75,6 +91,9 @@ Runtime:
 - rel="noopener noreferrer" on all external links
 - No secrets in codebase (.env.local in .gitignore)
 - Secrets in Cloudflare Pages + Workers environment variables
+- CI dependency audit blocks moderate and higher npm advisories.
+- Lighthouse CI runs in the weekly workflow; local report generation can use filesystem output.
+- `workers/webhook` validates request size, origin, content type and payload fields, and escapes user values before including them in email HTML.
 
 ## Known issues resolved (July 2026)
 

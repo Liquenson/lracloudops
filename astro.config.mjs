@@ -19,6 +19,10 @@ export default defineConfig({
 
   integrations: [
     sitemap({
+      filter: (page) => {
+        const path = new URL(page).pathname.replace(/\/$/, '') || '/';
+        return !['/login', '/dashboard', '/payment-success', '/es/login', '/es/dashboard', '/es/pago-exitoso'].includes(path);
+      },
       i18n: {
         defaultLocale: 'en',
         locales: {

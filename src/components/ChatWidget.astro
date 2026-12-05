@@ -9,6 +9,8 @@
   <button
     id="chat-toggle"
     aria-label="Open chat"
+    aria-expanded="false"
+    aria-controls="chat-window"
     style="
       width: 52px;
       height: 52px;
@@ -38,6 +40,9 @@
   <!-- Chat window -->
   <div
     id="chat-window"
+    role="dialog"
+    aria-labelledby="chat-title"
+    aria-hidden="true"
     style="
       display: none;
       position: absolute;
@@ -75,7 +80,7 @@
         <img src="/asesor2.png" alt="" width="20" height="20" />
       </div>
       <div>
-        <p style="font-family: 'Red Hat Display', sans-serif; font-size: 0.9375rem; font-weight: 700; color: #FFFFFF; margin: 0;">LRA CloudOps</p>
+        <p id="chat-title" style="font-family: 'Red Hat Display', sans-serif; font-size: 0.9375rem; font-weight: 700; color: #FFFFFF; margin: 0;">LRA CloudOps</p>
         <p style="font-family: 'Red Hat Text', sans-serif; font-size: 0.75rem; color: rgba(255,255,255,0.8); margin: 0;" id="chat-status">DevOps advisor · online</p>
       </div>
     </div>
@@ -83,6 +88,9 @@
     <!-- Messages -->
     <div
       id="chat-messages"
+      role="log"
+      aria-live="polite"
+      aria-relevant="additions text"
       style="
         flex: 1;
         overflow-y: auto;
@@ -180,6 +188,8 @@
       <input
         id="chat-input"
         type="text"
+        aria-label="Ask the LRA CloudOps advisor"
+        maxlength="1000"
         placeholder="Ask about DevOps..."
         style="
           flex: 1;
@@ -195,6 +205,7 @@
       />
       <button
         id="chat-send"
+        aria-label="Send message"
         style="
           width: 36px;
           height: 36px;
@@ -231,8 +242,13 @@
 
   if (isES) {
     if (welcomeMsg) welcomeMsg.textContent = '¡Hola! Soy el asesor de LRA CloudOps. Pregúntame sobre DevOps, AWS, Kubernetes o nuestros servicios.'
-    if (chatInput) chatInput.placeholder = 'Pregunta sobre DevOps...'
+    if (chatInput) {
+      chatInput.placeholder = 'Pregunta sobre DevOps...'
+      chatInput.setAttribute('aria-label', 'Pregunta al asesor de LRA CloudOps')
+    }
     if (chatStatus) chatStatus.textContent = 'Asesor DevOps · en línea'
+    document.getElementById('chat-toggle')?.setAttribute('aria-label', 'Abrir chat')
+    document.getElementById('chat-send')?.setAttribute('aria-label', 'Enviar mensaje')
   }
 
   // Localize suggestion buttons
@@ -261,6 +277,9 @@
   function openChat() {
     isOpen = true
     if (window_) window_.style.display = 'flex'
+    if (window_) window_.setAttribute('aria-hidden', 'false')
+    toggle?.setAttribute('aria-expanded', 'true')
+    toggle?.setAttribute('aria-label', isES ? 'Cerrar chat' : 'Close chat')
     if (iconOpen) iconOpen.style.display = 'none'
     if (iconClose) iconClose.style.display = 'block'
     if (input) input.focus()
@@ -269,12 +288,22 @@
   function closeChat() {
     isOpen = false
     if (window_) window_.style.display = 'none'
+    if (window_) window_.setAttribute('aria-hidden', 'true')
+    toggle?.setAttribute('aria-expanded', 'false')
+    toggle?.setAttribute('aria-label', isES ? 'Abrir chat' : 'Open chat')
     if (iconOpen) iconOpen.style.display = 'block'
     if (iconClose) iconClose.style.display = 'none'
   }
 
   toggle?.addEventListener('click', () => {
     isOpen ? closeChat() : openChat()
+  })
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen) {
+      closeChat()
+      toggle?.focus()
+    }
   })
 
   function addMessage(role: 'user' | 'assistant', text: string) {
@@ -352,7 +381,8 @@
   }
 
   async function sendMessage(text: string) {
-    if (!text.trim() || isLoading) return
+    const message = text.trim().slice(0, 1000)
+    if (!message || isLoading) return
 
     // Hide suggestions after first message
     if (suggestionsDiv) suggestionsDiv.style.display = 'none'
@@ -361,8 +391,9 @@
     if (sendBtn) (sendBtn as HTMLButtonElement).disabled = true
     if (input) input.value = ''
 
-    messages.push({ role: 'user', content: text })
-    addMessage('user', text)
+    messages.push({ role: 'user', content: message })
+    if (messages.length > 12) messages.splice(0, messages.length - 12)
+    addMessage('user', message)
     addTypingIndicator()
 
     try {

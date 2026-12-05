@@ -15,8 +15,8 @@
 
 :root {
   /* === Color — Brand === */
-  --color-primary:        #1A73E8;
-  --color-primary-hover:  #1557B0;
+  --color-primary:        #1557B0;
+  --color-primary-hover:  #0D47A1;
   --color-primary-light:  #E8F0FE;
   --color-primary-border: #C5D8F8;
 
@@ -24,7 +24,7 @@
   --color-success:        #137333;
   --color-success-light:  #E6F4EA;
   --color-success-border: #A8D5B5;
-  --color-warning:        #F29900;
+  --color-warning:        #8A4B08;
   --color-warning-light:  #FFF8E1;
   --color-warning-border: #F9C84A;
   --color-error:          #C5221F;
@@ -34,7 +34,7 @@
   /* === Color — Neutral === */
   --color-text:           #202124;
   --color-text-secondary: #5F6368;
-  --color-text-muted:     #9AA0A6;
+  --color-text-muted:     #555B63;
   --color-border:         #DADCE0;
   --color-bg:             #FFFFFF;
   --color-bg-soft:        #F8F9FA;
@@ -370,16 +370,16 @@ header {
 .tag-python { background: #E8F4FD !important; color: #1565C0 !important; border-color: #BBDEFB !important; }
 .tag-terraform { background: #F3E5F5 !important; color: #6A1B9A !important; border-color: #E1BEE7 !important; }
 .tag-kubernetes { background: #E3F2FD !important; color: #0D47A1 !important; border-color: #BBDEFB !important; }
-.tag-aws { background: #FFF3E0 !important; color: #E65100 !important; border-color: #FFE0B2 !important; }
+.tag-aws { background: #FFF3E0 !important; color: #8A3B00 !important; border-color: #FFE0B2 !important; }
 .tag-docker { background: #E1F5FE !important; color: #01579B !important; border-color: #B3E5FC !important; }
 .tag-helm { background: #E8EAF6 !important; color: #283593 !important; border-color: #C5CAE9 !important; }
 .tag-argocd { background: #FCE4EC !important; color: #880E4F !important; border-color: #F8BBD9 !important; }
 .tag-security { background: #FFEBEE !important; color: #B71C1C !important; border-color: #FFCDD2 !important; }
 .tag-github { background: #F3E5F5 !important; color: #4A148C !important; border-color: #E1BEE7 !important; }
 .tag-sonarcloud { background: #E8F5E9 !important; color: #1B5E20 !important; border-color: #C8E6C9 !important; }
-.tag-ansible { background: #FFF8E1 !important; color: #F57F17 !important; border-color: #FFECB3 !important; }
+.tag-ansible { background: #FFF8E1 !important; color: #8A4B08 !important; border-color: #FFECB3 !important; }
 .tag-vagrant { background: #E0F2F1 !important; color: #004D40 !important; border-color: #B2DFDB !important; }
-.tag-ai { background: #E8F0FE !important; color: #1A73E8 !important; border-color: #C5D8F8 !important; }
+.tag-ai { background: #E8F0FE !important; color: #1557B0 !important; border-color: #C5D8F8 !important; }
 
 /* === Glow pulse for status badges === */
 @keyframes glow-pulse {
@@ -572,4 +572,63 @@ header {
 }
 .pricing-comparison-table table {
   min-width: 600px;
+}
+
+/* Brand and semantic text colors must retain contrast on their actual surface. */
+[style*="color: #1A73E8"],
+[style*="color: #1a73e8"] {
+  color: var(--color-primary) !important;
+}
+[style*="color:#1A73E8"],
+[style*="color:#1a73e8"] {
+  color: var(--color-primary) !important;
+}
+[style*="color: #F29900"],
+[style*="color: #f29900"] {
+  color: var(--color-warning) !important;
+}
+[style*="color:#F29900"],
+[style*="color:#f29900"] {
+  color: var(--color-warning) !important;
+}
+[style*="color: #FF9900"],
+[style*="color: #ff9900"] {
+  color: #8A4B08 !important;
+}
+[style*="color: #0078D4"],
+[style*="color: #0078d4"] {
+  color: #005A9C !important;
+}
+
+main [style*="color: #9AA0A6"],
+main [style*="color: #9aa0a6"] {
+  color: var(--color-text-secondary) !important;
+}
+
+main [style*="background: #2D2E31"] [style*="color: #5F6368"],
+main [style*="background: #2d2e31"] [style*="color: #5f6368"] {
+  color: #B0B5BA !important;
+}
+
+footer [style*="color: #5F6368"],
+footer [style*="color: #5f6368"] {
+  color: #B0B5BA !important;
+}
+footer [style*="color: #9AA0A6"],
+footer [style*="color: #9aa0a6"] {
+  color: #B0B5BA !important;
+}
+
+main [style*="background:#202124"] [style*="color:var(--color-text-muted)"],
+main [style*="background: #202124"] [style*="color: var(--color-text-muted)"] {
+  color: #B0B5BA !important;
+}
+
+.cloud-logo-link {
+  opacity: 1 !important;
+}
+
+main a[href^="mailto:"] {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }

@@ -27,13 +27,28 @@ interface WebhookPayload {
 
 const ALLOWED_ORIGIN = 'https://lracloudops.com'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const REPO_RE = /^[\w.-]+\/[\w.-]+$/
+const REPO_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\/[A-Za-z0-9_.-]+$/
+const MAX_BODY_BYTES = 8 * 1024
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
+    return entities[character]
+  })
+}
 
 function corsHeaders(): HeadersInit {
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin',
     'Content-Type': 'application/json',
   }
 }
@@ -79,6 +94,9 @@ async function notifyInternal(
   if (!env.RESEND_API_KEY) return
 
   try {
+    const safeName = escapeHtml(name)
+    const safeEmail = escapeHtml(email)
+    const safeRepo = escapeHtml(repo)
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -91,9 +109,9 @@ async function notifyInternal(
         subject: `🔔 New audit request — ${name} · ${repo}`,
         html: `
           <h2 style="color:#1A73E8;">New Smart Scan Request</h2>
-          <p><strong>Client:</strong> ${name}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Repo:</strong> <code>${repo}</code></p>
+          <p><strong>Client:</strong> ${safeName}</p>
+          <p><strong>Email:</strong> ${safeEmail}</p>
+          <p><strong>Repo:</strong> <code>${safeRepo}</code></p>
           <p><strong>Time:</strong> ${new Date().toISOString()}</p>
           <hr/>
           <p>Smart Scan triggered automatically.</p>
@@ -111,6 +129,11 @@ async function notifyInternal(
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const origin = request.headers.get('Origin')
+    if (origin && origin !== ALLOWED_ORIGIN) {
+      return new Response('Forbidden', { status: 403, headers: corsHeaders() })
+    }
+
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders() })
     }
@@ -120,24 +143,45 @@ export default {
     }
 
     const contentType = request.headers.get('Content-Type') || ''
-    if (!contentType.includes('application/json')) {
+    if (contentType.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
       return new Response('Unsupported Media Type', { status: 415, headers: corsHeaders() })
+    }
+
+    const declaredLength = Number(request.headers.get('Content-Length') || 0)
+    if (declaredLength > MAX_BODY_BYTES) {
+      return new Response(JSON.stringify({ ok: false, error: 'payload_too_large' }), { status: 413, headers: corsHeaders() })
     }
 
     const headers = corsHeaders()
 
     let payload: WebhookPayload
     try {
-      payload = await request.json()
+      const body = await request.text()
+      if (new TextEncoder().encode(body).byteLength > MAX_BODY_BYTES) {
+        return new Response(JSON.stringify({ ok: false, error: 'payload_too_large' }), { status: 413, headers })
+      }
+      payload = JSON.parse(body) as WebhookPayload
     } catch {
       return new Response(JSON.stringify({ ok: false, error: 'invalid_json' }), { status: 400, headers })
     }
 
-    const name = (payload.name || 'Client').slice(0, 200)
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return new Response(JSON.stringify({ ok: false, error: 'invalid_payload' }), { status: 400, headers })
+    }
+
+    if (
+      (payload.name !== undefined && typeof payload.name !== 'string') ||
+      (payload.email !== undefined && typeof payload.email !== 'string') ||
+      (payload.github_repo !== undefined && typeof payload.github_repo !== 'string')
+    ) {
+      return new Response(JSON.stringify({ ok: false, error: 'invalid_payload' }), { status: 400, headers })
+    }
+
+    const name = (payload.name || 'Client').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120) || 'Client'
     const email = (payload.email || '').trim()
     const repo = (payload.github_repo || '').trim()
 
-    if (!email || !EMAIL_RE.test(email)) {
+    if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
       return new Response(JSON.stringify({ ok: false, error: 'invalid_email' }), { status: 400, headers })
     }
 
@@ -146,7 +190,14 @@ export default {
       return new Response(JSON.stringify({ ok: true, action: 'contact_only' }), { status: 200, headers })
     }
 
-    if (!REPO_RE.test(repo)) {
+    const [owner, repository] = repo.split('/')
+    if (
+      repo.length > 150 ||
+      !REPO_RE.test(repo) ||
+      owner.length > 39 ||
+      repository === '.' ||
+      repository === '..'
+    ) {
       return new Response(JSON.stringify({ ok: false, error: 'invalid_repo_format' }), { status: 400, headers })
     }
 
@@ -164,7 +215,7 @@ export default {
         { status: 200, headers }
       )
     } catch (err) {
-      return new Response(JSON.stringify({ ok: false, error: String(err) }), { status: 500, headers })
+      return new Response(JSON.stringify({ ok: false, error: 'internal_error' }), { status: 500, headers })
     }
   },
 }
