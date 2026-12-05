@@ -802,6 +802,7 @@ header {
    for diagram strokes, category marks, status dots, and active tab borders;
    keep it out of primary actions and navigation. Legacy inline accent text is
    normalized below, while fills, borders, and SVG strokes remain accents. */
+/* Brand and semantic text colors must retain contrast on their actual surface. */
 [style*="color: #1A73E8"],
 [style*="color: #1a73e8"] {
   color: var(--color-primary) !important;
