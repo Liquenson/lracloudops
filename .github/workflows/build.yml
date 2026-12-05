@@ -1,35 +1,56 @@
 name: Build & Validate
+
 on:
   push:
     branches: [main, v3/clean-slate]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Astro Build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.23.4'
           cache: 'npm'
-      - run: npm ci
-      - name: Lint (warn-only)
-        run: npm run lint || true
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
       - name: Type check
         run: npx astro check
+
       - name: Build
         run: npm run build
-      - name: Check pages
+
+      - name: Check generated pages
         run: |
-          PAGES=$(find dist -name "*.html" | wc -l)
-          echo "✅ $PAGES pages built" >> $GITHUB_STEP_SUMMARY
-      - name: Install Playwright
+          PAGES=$(find dist -type f -name "*.html" | wc -l)
+          echo "Generated HTML pages: $PAGES"
+          test "$PAGES" -gt 0
+          echo "Generated **$PAGES** HTML pages." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
+
       - name: Run Playwright tests
-        run: npx playwright test --reporter=list
+        run: npm test -- --reporter=list
         env:
           CI: true
