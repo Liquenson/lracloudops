@@ -59,7 +59,7 @@ jobs:
                   'Were you able to review the findings? If you need help implementing the remediation steps, '
                   'we can help — fixed scope, fixed price from €249.\n\n'
                   'Reply to this email or visit https://lracloudops.com/contact\n\n'
-                  'Ruben Liquenson\nLRA CloudOps'
+                  'Ruben Alexis\nLRA CloudOps'
               )
           else:
               subject = 'Infrastructure remediation support — LRA CloudOps'
@@ -67,11 +67,11 @@ jobs:
                   f'Hi {client_name},\n\nOne week ago we scanned {repo}.\n\n'
                   "If the findings are relevant and you'd like ongoing security monitoring, our Platform Retainer "
                   'includes monthly lra scan across all your repositories for €699/month — no long-term contract.\n\n'
-                  'https://lracloudops.com/pricing\n\nRuben Liquenson\nLRA CloudOps'
+                  'https://lracloudops.com/pricing\n\nRuben Alexis\nLRA CloudOps'
               )
 
           payload = json.dumps({
-              'from': 'Ruben Liquenson <info@lracloudops.com>',
+              'from': 'Ruben Alexis <info@lracloudops.com>',
               'to': [client_email],
               'subject': subject,
               'text': body,

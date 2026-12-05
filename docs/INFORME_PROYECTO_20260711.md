@@ -9,7 +9,7 @@
 
 ## 1. Resumen ejecutivo
 
-`lracloudops` es el sitio web corporativo/portfolio de **LRA Cloud Operations**, una consultoría de DevOps e infraestructura cloud liderada por Ruben Liquenson, con sede en Las Palmas de Gran Canaria. El sitio está construido como una **SPA estática** con Astro 6, sin backend propio: el contenido es 100% hardcodeado en los archivos `.astro`, no hay colecciones de contenido (`content collections`) activas, y la única "dinámica" real ocurre en build-time (fetch a la API de GitHub) y en runtime vía dos Cloudflare Workers externos (chat con IA y webhook de contacto).
+`lracloudops` es el sitio web corporativo/portfolio de **LRA Cloud Operations**, una consultoría de DevOps e infraestructura cloud liderada por Ruben Alexis, con sede en Las Palmas de Gran Canaria. El sitio está construido como una **SPA estática** con Astro 6, sin backend propio: el contenido es 100% hardcodeado en los archivos `.astro`, no hay colecciones de contenido (`content collections`) activas, y la única "dinámica" real ocurre en build-time (fetch a la API de GitHub) y en runtime vía dos Cloudflare Workers externos (chat con IA y webhook de contacto).
 
 El proyecto está en una versión **"v4.0 — Clean Slate"**: en algún momento (ver commits `v3/clean-slate`) el sitio fue reducido a un estado mínimo y reconstruido desde cero con un nuevo sistema de diseño (paleta estilo Google Cloud) y un catálogo de solo **4 proyectos open source reales**, sustituyendo una versión anterior mucho más grande (~130 páginas, blog, múltiples soluciones/industrias) que existió en versiones previas del sitio.
 
@@ -125,7 +125,7 @@ lracloudops/
 | `/projects/aws-devops-agent` | `projects/aws-devops-agent.astro` | Ficha del proyecto (334 líneas) |
 | `/projects/aws-terraform-devops` | `projects/aws-terraform-devops.astro` | Ficha del proyecto (129 líneas) |
 | `/projects/k8s-on-premise` | `projects/k8s-on-premise.astro` | Ficha del proyecto (165 líneas) |
-| `/about` | `about.astro` | CV real de Ruben Liquenson: skills, experiencia (Nibble Tech LLC, iCareMedical, DR Financial Services), educación |
+| `/about` | `about.astro` | CV real de Ruben Alexis: skills, experiencia (Nibble Tech LLC, iCareMedical, DR Financial Services), educación |
 | `/contact` | `contact.astro` | Formulario Web3Forms + webhook de Smart Scan |
 | `/pricing` | `pricing.astro` | 3 planes: Auditoría gratis / Proyecto DevOps / Consultoría mensual €499 |
 | `/login` | `login.astro` | Placeholder — formulario de lista de espera (Web3Forms) |
@@ -295,7 +295,7 @@ Dos bloques de redirects 301: rutas legacy `/en/*` → rutas raíz actuales, y r
   2. **aws-devops-agent** — agente IA en bucle tool-use, 31 funciones boto3, 24 servicios AWS en lenguaje natural
   3. **aws-terraform-devops** — 7 módulos Terraform, EKS 1.31, RDS PostgreSQL 15, CI/CD dual (GitHub Actions + Jenkins), SonarCloud
   4. **k8s-on-premise** — cluster kubeadm desde cero (1 master + 2 workers), Calico, NGINX Ingress, ArgoCD GitOps
-- Equipo mostrado en `/about`: solo el CV de **Ruben Liquenson** (Nibble Tech LLC → iCareMedical → DR Financial Services). No hay página de equipo con múltiples personas en el estado actual — a diferencia de versiones anteriores documentadas en memoria histórica que mencionaban 4 ingenieros.
+- Equipo mostrado en `/about`: solo el CV de **Ruben Alexis** (Nibble Tech LLC → iCareMedical → DR Financial Services). No hay página de equipo con múltiples personas en el estado actual — a diferencia de versiones anteriores documentadas en memoria histórica que mencionaban 4 ingenieros.
 
 ---
 
@@ -315,7 +315,7 @@ Al comparar el código real con `README.md` y `docs/architecture.md`, ambos docu
 |---|---|
 | `README.md`: estructura con `src/content/blog/` y `src/content/projects/` con 11 case studies | No existe `src/content/` en absoluto |
 | `README.md`: rutas `servicios.astro`, `proyectos.astro`, `sobre-nosotros.astro`, `contacto.astro` en la raíz de `src/pages/` | Esas son las rutas **ES** bajo `src/pages/es/`; la raíz usa slugs en inglés |
-| `README.md`: tabla de "10 proyectos documentados" (NexoraTech, TBF Cloud Infrastructure, Medical Appointment System, etc.) y equipo de 4 ingenieros | El sitio actual solo referencia 4 repos de `lra-cloud-ops` y un único perfil (Ruben Liquenson) en `/about` |
+| `README.md`: tabla de "10 proyectos documentados" (NexoraTech, TBF Cloud Infrastructure, Medical Appointment System, etc.) y equipo de 4 ingenieros | El sitio actual solo referencia 4 repos de `lra-cloud-ops` y un único perfil (Ruben Alexis) en `/about` |
 | `docs/architecture.md`: rutas `/blog`, `/cloud-infrastructure`, `/platform-engineering`, `/devops-automation`, `/observability`, `/pricing`... con `src/i18n/ui.ts` (79 keys) y `SolutionLayout.astro`/`AgentChat.astro` | Ninguno de esos archivos ni la mayoría de esas rutas existen; el mapeo EN↔ES vive hardcodeado en `Layout.astro`, y el chat es `ChatWidget.astro`, no `AgentChat.astro` |
 | `docs/architecture.md`: paleta `#0A2540`/`#1E6FFF`, fuentes Inter + JetBrains Mono | El CSS real usa Red Hat Display/Text/Mono y paleta `#0078D4`/`#1A73E8` |
 

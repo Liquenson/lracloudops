@@ -90,7 +90,7 @@ multi-cloud-platform/
 - [ ] Bootstrap OIDC trust between GitHub Actions and each cloud provider
 - [ ] Create base VPC/VNet/VPC network modules with consistent CIDR conventions
 
-### AWS (Lead: Ruben Liquenson)
+### AWS (Lead: Ruben Alexis)
 
 - [ ] EKS cluster — production configuration with managed node groups
 - [ ] RDS PostgreSQL Multi-AZ with automated backups and Performance Insights
@@ -131,7 +131,7 @@ multi-cloud-platform/
 
 | Cloud | Lead Engineer | Scope |
 |---|---|---|
-| AWS | Ruben Liquenson | EKS, RDS, ECR, CloudWatch, Terraform |
+| AWS | Ruben Alexis | EKS, RDS, ECR, CloudWatch, Terraform |
 | Azure | Kelvin Osaigbovo | AKS, Azure DB, ACR, Azure Monitor, Terraform |
 | GCP | LRA Team | GKE, Cloud SQL, Artifact Registry, Cloud Monitoring |
 

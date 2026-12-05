@@ -157,6 +157,7 @@ const totalCommitsDisplay = liveCommitTotal > 0 ? `${liveCommitTotal}+` : '121+'
   <!-- Page hero -->
   <section
     data-animate="fade-up"
+    class="page-hero"
     style="background: var(--color-bg-soft); padding: 3rem 1.5rem; border-bottom: 1px solid #DADCE0;"
   >
     <div style="max-width: 1280px; margin: 0 auto;">
@@ -284,7 +285,7 @@ const totalCommitsDisplay = liveCommitTotal > 0 ? `${liveCommitTotal}+` : '121+'
                   ))}
                 </div>
 
-                {project.github?.pushedAt && (
+                {project.github?.pushedAt && project.github.stars !== null && project.github.forks !== null && (
                   <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; padding-top: 0.875rem; border-top: 1px solid #DADCE0; flex-wrap: wrap;">
                     <span style="display: inline-flex; align-items: center; gap: 0.25rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-secondary);">
                       ★ {project.github.stars}

@@ -53,7 +53,7 @@ The `certifications.astro` and `en/certifications.astro` pages were still using 
 
 | File | Line | Old text | Fixed text |
 |---|---|---|---|
-| `src/pages/en/about.astro` | 474 | `LRA Cloud Operations is a solo-founded consultancy led by Ruben Liquenson.` | `LRA Cloud Operations is a team of cloud infrastructure and network specialists led by Ruben Liquenson.` |
+| `src/pages/en/about.astro` | 474 | `LRA Cloud Operations is a solo-founded consultancy led by Ruben Alexis.` | `LRA Cloud Operations is a team of cloud infrastructure and network specialists led by Ruben Alexis.` |
 
 **Root cause:** The "Extended Network" section was not updated when Darwin Pochet and Kelvin Osaigbovo were added to the team earlier in this session.
 

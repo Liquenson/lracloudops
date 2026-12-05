@@ -1,3 +1,4 @@
+
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { getStripePaymentLink } from '../src/lib/payment-links'
@@ -41,13 +42,13 @@ test.describe('LRA CloudOps — Core pages', () => {
   test('Home EN — loads and has correct title', async ({ page }) => {
     await page.goto('/')
     await expect(page).toHaveTitle(/LRA CloudOps/)
-    await expect(page.locator('h1')).toBeVisible()
+    await expect(page.locator('main h1').first()).toBeVisible()
   })
 
   test('Home ES — loads correctly', async ({ page }) => {
     await page.goto('/es/')
     await expect(page).toHaveTitle(/LRA CloudOps/)
-    await expect(page.locator('h1')).toBeVisible()
+    await expect(page.locator('main h1').first()).toBeVisible()
   })
 
   test('Home — redirects Spanish browser language to the Spanish route', async ({ browser }) => {

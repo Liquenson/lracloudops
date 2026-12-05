@@ -7,11 +7,25 @@ const isES = lang === 'es'
 const currentYear = new Date().getFullYear()
 
 const brandBlurb = isES
-  ? 'Platform Engineering por Ruben Liquenson. Infrastructure as Code, Kubernetes, GitOps y orquestación IA — open source, grado producción.'
-  : 'Platform Engineering by Ruben Liquenson. Infrastructure as Code, Kubernetes, GitOps and AI orchestration — open source, production-grade.'
+  ? 'Platform Engineering por Ruben Alexis. Infrastructure as Code, Kubernetes, GitOps y orquestación IA — open source, grado producción.'
+  : 'Platform Engineering by Ruben Alexis. Infrastructure as Code, Kubernetes, GitOps and AI orchestration — open source, production-grade.'
 
-const projectsLabel = isES ? 'Proyectos' : 'Projects'
+const projectsLabel = isES ? 'Proyectos y recursos' : 'Projects & resources'
 const contactLabel = isES ? 'Contacto' : 'Contact'
+const solutionsLabel = isES ? 'Servicios y soluciones' : 'Services & solutions'
+const solutions: [string, string][] = isES
+  ? [
+      ['Servicios', '/es/servicios'],
+      ['Precios', '/es/precios'],
+      ['Auditoría gratuita', '/es/auditoria'],
+      ['Seguridad', '/es/seguridad'],
+    ]
+  : [
+      ['Services', '/services'],
+      ['Pricing', '/pricing'],
+      ['Free audit', '/audit'],
+      ['Security', '/security'],
+    ]
 
 const certifications = ['ITLA — IT Essentials', 'INFOTEP — HP Information Technology', 'Cisco Networking Academy']
 
@@ -31,7 +45,7 @@ const projects: [string, string][] = [
 >
   <div style="max-width: 1280px; margin: 0 auto;">
     <div
-      style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; padding-bottom: 2.5rem; border-bottom: 1px solid #3C4043; margin-bottom: 1.5rem;"
+      style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr; gap: 2.5rem; padding-bottom: 2.5rem; border-bottom: 1px solid #3C4043; margin-bottom: 1.5rem;"
       class="footer-grid"
     >
       <!-- Brand -->
@@ -74,7 +88,7 @@ const projects: [string, string][] = [
             </svg>
           </a>
           <a
-            href="https://www.linkedin.com/in/ruben-liquenson-490961269/"
+            href="https://www.linkedin.com/in/ruben-alexis-490961269/"
             target="_blank"
             rel="noopener noreferrer"
             style="width: 44px; height: 44px; border-radius: 50%; background: #3C4043; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: background 150ms;"
@@ -88,6 +102,22 @@ const projects: [string, string][] = [
             </svg>
           </a>
         </div>
+      </div>
+
+      <!-- Services and solutions -->
+      <div>
+        <p style="font-family: 'Red Hat Text', sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9AA0A6; margin-bottom: 1rem;">
+          {solutionsLabel}
+        </p>
+        {solutions.map(([label, href]) => (
+          <a
+            href={href}
+            style="display: block; font-family: 'Red Hat Text', sans-serif; font-size: 0.875rem; color: #9AA0A6; text-decoration: none; margin-bottom: 0.625rem; transition: color 150ms ease;"
+            class="footer-link-muted"
+          >
+            {label}
+          </a>
+        ))}
       </div>
 
       <!-- Projects -->
@@ -235,7 +265,7 @@ const projects: [string, string][] = [
           info@lracloudops.com
         </a>
         <a
-          href="https://www.linkedin.com/in/ruben-liquenson-490961269/"
+          href="https://www.linkedin.com/in/ruben-alexis-490961269/"
           target="_blank"
           rel="noopener noreferrer"
           style="display: block; font-family: 'Red Hat Text', sans-serif; font-size: 0.875rem; color: #9AA0A6; text-decoration: none; margin-bottom: 0.625rem; transition: color 150ms ease;"
@@ -251,6 +281,13 @@ const projects: [string, string][] = [
           class="footer-link-muted"
         >
           GitHub Organization
+        </a>
+        <a
+          href={isES ? '/es/sobre-nosotros' : '/about'}
+          style="display: block; font-family: 'Red Hat Text', sans-serif; font-size: 0.875rem; color: #9AA0A6; text-decoration: none; margin-bottom: 0.625rem; transition: color 150ms ease;"
+          class="footer-link-muted"
+        >
+          {isES ? 'Sobre nosotros' : 'About LRA CloudOps'}
         </a>
         <p
           style="font-family: 'Red Hat Text', sans-serif; font-size: 0.8125rem; color: #5F6368; margin-top: 1rem; line-height: 1.5;"
@@ -285,7 +322,7 @@ const projects: [string, string][] = [
         <p
           style="font-family: 'Red Hat Text', sans-serif; font-size: 0.8125rem; color: #5F6368; margin: 0;"
         >
-          © {currentYear} LRA CloudOps · Ruben Liquenson · Las Palmas de Gran
+          © {currentYear} LRA CloudOps · Ruben Alexis · Las Palmas de Gran
           Canaria, España
         </p>
         <p
