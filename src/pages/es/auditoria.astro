@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Header from '../../components/layout/Header.astro'
 import Footer from '../../components/layout/Footer.astro'
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
 import Button from '../../components/ui/Button.astro'
 import Badge from '../../components/ui/Badge.astro'
 import FormField from '../../components/ui/FormField.astro'
@@ -48,7 +49,7 @@ import FormField from '../../components/ui/FormField.astro'
         <div id="audit-success" style="display:none;background:var(--color-success-light);border:1px solid #137333;border-radius:var(--radius-lg);padding:1.5rem;text-align:center;margin-bottom:1rem;">
           <div style="font-size:2rem;margin-bottom:0.5rem;">✅</div>
           <h3 style="font-family:var(--font-display);font-size:1.125rem;font-weight:700;color:var(--color-success);margin-bottom:0.5rem;">Solicitud de auditoría recibida.</h3>
-          <p style="font-family:var(--font-body);font-size:0.9375rem;color:var(--color-text-secondary);margin:0;line-height:1.6;">lra scan ya está en marcha — análisis Trivy y Checkov sobre todo tu código. Recibirás el informe en menos de 24 horas.</p>
+          <p style="font-family:var(--font-body);font-size:0.9375rem;color:var(--color-text-secondary);margin:0;line-height:1.6;">Hemos recibido tu solicitud. Te confirmaremos por email cuándo se programa el escaneo del repositorio y los siguientes pasos.</p>
         </div>
 
         <form id="audit-form" action="https://api.web3forms.com/submit" method="POST">
@@ -70,6 +71,8 @@ import FormField from '../../components/ui/FormField.astro'
               hint="Formato: org/repositorio — admite repositorios públicos y privados."
             />
           </div>
+
+          {turnstileSiteKey ? <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-action="smart_scan" data-response-field-name="turnstile_token" style="margin:1rem 0;"></div> : <p role="status" style="font-family:var(--font-body);font-size:0.8125rem;color:var(--color-text-muted);text-align:center;">La verificación del escaneo automatizado aún no está configurada. Puedes enviar la solicitud y confirmaremos los siguientes pasos por email.</p>}
 
           <Button type="submit" size="lg" fullWidth>Solicitar auditoría gratuita →</Button>
 
@@ -146,3 +149,4 @@ import FormField from '../../components/ui/FormField.astro'
 </style>
 
 <script is:inline src="/js/audit-form.js"></script>
+{turnstileSiteKey && <script is:inline async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>}

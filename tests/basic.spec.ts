@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { getStripePaymentLink } from '../src/lib/payment-links'
 
 const CORE_ROUTES = ['/projects', '/services', '/pricing', '/about'] as const
 const ACCESSIBILITY_ROUTES = [
@@ -49,6 +50,17 @@ test.describe('LRA CloudOps — Core pages', () => {
     await expect(page.locator('h1')).toBeVisible()
   })
 
+  test('Home — redirects Spanish browser language to the Spanish route', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'es-ES' })
+    try {
+      const page = await context.newPage()
+      await page.goto('/')
+      await expect(page).toHaveURL(/\/es\/$/)
+    } finally {
+      await context.close()
+    }
+  })
+
   test('Projects page — loads and shows projects', async ({ page }) => {
     await page.goto('/projects')
     await expect(page).toHaveTitle(/LRA CloudOps/)
@@ -65,6 +77,30 @@ test.describe('LRA CloudOps — Core pages', () => {
     await page.goto('/pricing')
     await expect(page).toHaveTitle(/LRA CloudOps/)
     await expect(page.locator('h1')).toBeVisible()
+    await expect(page.locator('a[href^="https://buy.stripe.com/"]')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /Contact us about this plan/ })).toBeVisible()
+  })
+
+  test('Spanish pricing page does not show a Stripe checkout without configuration', async ({ page }) => {
+    await page.goto('/es/precios')
+    await expect(page.locator('a[href^="https://buy.stripe.com/"]')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /Contacta con nosotros sobre este plan/ })).toBeVisible()
+  })
+
+  test('service pages omit audit checkout until a valid link is configured', async ({ page }) => {
+    for (const route of ['/services', '/es/servicios']) {
+      await page.goto(route)
+      await expect(page.locator('a[href^="https://buy.stripe.com/"]')).toHaveCount(0)
+      const auditPath = route.startsWith('/es') ? '/es/auditoria' : '/audit'
+      await expect(page.locator(`a[href="${auditPath}"]`).last()).toBeVisible()
+    }
+  })
+
+  test('Stripe link configuration accepts only real HTTPS Stripe Payment Link URLs', async () => {
+    expect(getStripePaymentLink('https://buy.stripe.com/a1B2c3')).toBe('https://buy.stripe.com/a1B2c3')
+    expect(getStripePaymentLink('https://buy.stripe.com/TU_LINK_REAL_RETAINER')).toBeUndefined()
+    expect(getStripePaymentLink('https://example.com/a1B2c3')).toBeUndefined()
+    expect(getStripePaymentLink('javascript:alert(1)')).toBeUndefined()
   })
 
   test('Audit page — loads and has form', async ({ page }) => {
@@ -142,8 +178,8 @@ test.describe('LRA CloudOps — Core pages', () => {
 test.describe('Accessibility — WCAG 2.2 AA', () => {
   for (const route of ACCESSIBILITY_ROUTES) {
     test(`${route} — no serious or critical accessibility violations`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(route)
-    await page.waitForTimeout(1000)
       await expectNoSeriousAccessibilityViolations(page)
     })
   }

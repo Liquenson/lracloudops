@@ -25,6 +25,7 @@
       email: formData.get('email') || '',
       github_repo: githubRepo,
       topic: formData.get('topic') || '',
+      turnstile_token: formData.get('turnstile_token') || '',
     }
 
     try {

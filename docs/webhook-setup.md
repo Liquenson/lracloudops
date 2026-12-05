@@ -1,83 +1,41 @@
-# Webhook Worker — Setup
+# Contact and Smart Scan Worker
 
-## Real flow (client-triggered, not server-to-server)
+## Request flow
 
-The contact form (`/contact`, `/es/contacto`) is a native HTML form that
-POSTs directly to Web3Forms — there is no server-side Web3Forms webhook
-configured. Instead, client-side JS on the page fires a second, parallel
-request straight to this Worker when a GitHub repo is provided:
+The contact forms submit their message directly to Web3Forms. When a repository is supplied, browser JavaScript also POSTs a JSON request to `https://lracloudops-webhook.liquenson-cloud.workers.dev` with the contact fields and the Turnstile response token. The dedicated audit pages use the same flow. Contact-only requests are acknowledged without invoking GitHub.
 
-1. Client fills `/contact` with a GitHub repo (`org/repo` format) and submits.
-2. The browser does two things at once:
-   - Native form POST to Web3Forms (emails the message to `info@lracloudops.com`,
-     then redirects back to `/contact?success=true`, showing the success panel).
-   - `fetch()` to this Worker with `keepalive: true` (survives the page
-     navigating away right after submit).
-3. The Worker validates the payload and dispatches the `smart-scan.yml`
-   GitHub Actions workflow (`workflow_dispatch`).
-4. Smart Scan runs a real `lra scan` (Trivy + Checkov) and generates an AI
-   executive report.
-5. Resend emails the report to the client. If `RESEND_API_KEY` isn't
-   configured yet, the report is printed to the Actions log instead.
+The Worker validates the method, content type, request size, JSON shape, email, repository format and allowed browser origin. Scan requests must pass a Cloudflare Turnstile Siteverify check with action `smart_scan` and the configured hostname. The token is single-use, so replayed tokens are rejected by Siteverify. A Cloudflare Workers Rate Limiting binding limits POSTs per Cloudflare client IP. The Worker then dispatches the `smart-scan.yml` workflow. Logs record event names and status codes only; they exclude names, email addresses, repository values, Turnstile tokens and secrets.
 
-There is no automatic notification to `info@lracloudops.com` beyond the
-Web3Forms message itself — the Smart Scan pipeline currently only emails
-the client.
+## Configuration required before scan dispatch
 
-## Deploy
+1. Create a Turnstile widget for `lracloudops.com` in the Cloudflare dashboard.
+2. Set `PUBLIC_TURNSTILE_SITE_KEY` in the Cloudflare Pages build environment. This is a public widget key, not a secret. It can also be set in a local `.env` file for a local build.
+3. Store the Turnstile secret on the Worker:
 
-```bash
-cd /c/Users/lique/workspace/lracloudops/workers/webhook
-npx wrangler deploy
-```
+   ```powershell
+   npx wrangler secret put TURNSTILE_SECRET_KEY --config workers/webhook/wrangler.toml
+   ```
 
-## Secrets required in the Cloudflare Worker
+4. Configure the GitHub token on the Worker if it has not already been set:
 
-```bash
-npx wrangler secret put GITHUB_TOKEN
-# Needs `actions:write` on Liquenson/lracloudops to dispatch smart-scan.yml.
-# Reusing AGENT_GITHUB_TOKEN (from GitHub Secrets) works, but a token scoped
-# only to this repo's Actions is safer — this Worker's secret store is a
-# different trust boundary than GitHub Actions secrets.
-```
+   ```powershell
+   npx wrangler secret put GITHUB_TOKEN --config workers/webhook/wrangler.toml
+   ```
 
-`ANTHROPIC_API_KEY` is **not** needed here — the Worker only dispatches the
-workflow; the AI report generation happens inside the GitHub Actions run,
-using the `ANTHROPIC_API_KEY` GitHub secret already configured there.
+   The token needs `actions:write` only on `Liquenson/lracloudops`.
+5. `TURNSTILE_EXPECTED_HOSTNAME` is set to `lracloudops.com` in the Worker config. The rate-limit binding is configured for five POSTs per minute per IP; Cloudflare documents that these counters are per location and approximate, so configure an additional Cloudflare WAF rule if stricter global limits are required.
+6. Deploy the Worker only through the approved release process. The code changes in this audit have not been deployed.
 
-## Worker URL
+Without `PUBLIC_TURNSTILE_SITE_KEY`, pages do not render a widget and the UI explains that automated scan verification is not configured. The Worker fails closed for scans when the Turnstile secret/hostname is missing or Siteverify is unavailable. Ordinary contact messages continue to use Web3Forms independently.
 
-`https://lracloudops-webhook.liquenson-cloud.workers.dev`
+## Local checks
 
-This is only live after the `wrangler deploy` above. Until then, the
-`fetch()` call from the contact form will fail — harmlessly, since it's
-wrapped in a try/catch and doesn't block the Web3Forms submission.
+The Worker tests invoke the handler directly with mocked rate-limit and downstream services. They do not consume GitHub Actions minutes or send email. A production Turnstile key, GitHub token and live Cloudflare deployment are not required to run those tests.
 
-## CSP
+## Operational limits
 
-`public/_headers` already whitelists this Worker's origin in `connect-src`
-so the browser's CSP doesn't block the client-side `fetch()`.
-
-## Known limitation — no request authentication
-
-This endpoint is called directly from browser JS, so it cannot carry a
-secret that stays secret (anyone can read it from the page source or the
-network tab and replay the exact request from `curl`). Today it only does
-basic hygiene checks (email format, `org/repo` format) — not real auth.
-
-Worst case: someone scripts requests directly against the Worker with an
-arbitrary email + a public repo, which would send that address an
-unsolicited "security audit" email from LRA CloudOps and burn GitHub
-Actions minutes + Anthropic API spend per request.
-
-Recommended follow-up if this becomes a problem: add Cloudflare Turnstile
-to the contact form (the CSP already whitelists `challenges.cloudflare.com`
-for this, from an earlier integration) and verify the token server-side in
-the Worker before dispatching.
-
-## Manual steps still pending
-
-- [ ] `npx wrangler deploy` from `workers/webhook/` (not yet deployed)
-- [ ] `npx wrangler secret put GITHUB_TOKEN` on the `lracloudops-webhook` Worker
-- [ ] `RESEND_API_KEY` GitHub secret on `Liquenson/lracloudops` (still pending
-      from the Smart Scan setup — without it, reports are logged, not emailed)
+- The `Origin` check is a browser CORS boundary, not authentication. Turnstile and rate limiting are the abuse controls for this public endpoint.
+- Turnstile Siteverify enforces token expiry and one-time use; a failed/duplicate token is rejected before the GitHub dispatch.
+- The rate limiter is approximate and scoped by Cloudflare location. It complements Turnstile and should not be treated as a strict billing quota.
+- `RESEND_API_KEY` remains optional. If configured, the Worker sends an internal notification after a successful workflow dispatch; failures are logged without message contents.
+- There is no Stripe webhook route in this Worker.

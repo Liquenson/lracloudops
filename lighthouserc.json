@@ -2,13 +2,13 @@
   "ci": {
     "collect": {
       "url": [
-        "http://localhost:4321/",
-        "http://localhost:4321/audit",
-        "http://localhost:4321/services",
-        "http://localhost:4321/pricing"
+        "http://127.0.0.1:4321/",
+        "http://127.0.0.1:4321/audit",
+        "http://127.0.0.1:4321/services",
+        "http://127.0.0.1:4321/pricing"
       ],
-      "startServerCommand": "npm run preview",
-      "startServerReadyPattern": "localhost",
+      "startServerCommand": "node ./node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port 4321 --strictPort",
+      "startServerReadyPattern": "127.0.0.1:4321",
       "settings": {
         "formFactor": "mobile",
         "throttling": {
@@ -34,7 +34,8 @@
       }
     },
     "upload": {
-      "target": "temporary-public-storage"
+      "target": "filesystem",
+      "outputDir": ".lighthouseci/report"
     }
   }
 }

@@ -8,9 +8,9 @@
 
 The audit addressed the reported moderate dependency findings without forcing a major upgrade or changing the Lighthouse CI API. The installed dependency tree now contains `@lhci/cli@0.16.1`, `chrome-launcher@1.2.3`, and patched `glob@14.0.6`; the reported `rimraf@3.0.2` and vulnerable `glob@7.2.3` are no longer in the resolved tree. `npm audit --audit-level=moderate` reports zero vulnerabilities.
 
-The Astro 7 / Vite 8 / Tailwind 4 stack resolves without invalid peers on the installed tree. The build, lint, Astro check, webhook TypeScript check, Playwright and axe checks passed after remediation. Lighthouse CI successfully launched Chrome and wrote a local report; its performance assertion warned at 0.65 against a 0.75 threshold. The static build encountered GitHub API HTTP 403 rate limits while fetching project metadata and used its fallback path.
+The Astro 7 / Vite 8 / Tailwind 4 stack resolves without invalid peers on the installed tree. The build, lint, Astro check, webhook TypeScript check, Playwright and axe checks passed after remediation. Lighthouse CI successfully launched Chrome and wrote a local report; its latest performance assertion warned at 0.70 against a 0.75 threshold. The static build encountered GitHub API HTTP 403 rate limits while fetching project metadata and used its fallback path.
 
-This audit did not commit, push or deploy. Existing local changes in `package.json` and `package-lock.json` were present at the start; they were retained and not reset. No changes were made to Astro, Vite or Tailwind package versions as part of this audit.
+I did not run commit, push or deployment commands. At final review, `HEAD` was `a67c6b2` (`fix: complete security audit and accessibility remediation`) and the local branch matched `origin`; that commit was authored as Liquenson and was not created by my commands. Existing local changes in `package.json` and `package-lock.json` were present at the start; they were retained and not reset. No changes were made to Astro, Vite or Tailwind package versions as part of this audit. The root-only language redirect script was deferred so other routes do not fetch it on the render path; Playwright verifies Spanish browser redirection still works.
 
 ## Dependency findings and remediation
 
@@ -49,12 +49,12 @@ Reference: [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv
 | `npx astro check` | Passed: 74 files, 0 errors, 0 warnings, 0 hints |
 | `npx tsc --noEmit -p workers/webhook/tsconfig.json` | Passed |
 | `npm run build` | Passed: 39 static pages. Public GitHub API requests returned 403 rate-limit responses; fallback data permitted completion |
-| `npm test` | Passed: 57/57 Playwright tests, including axe-core checks on 38 English/Spanish routes and chat state/keyboard behavior |
-| `npm run lhci -- --collect.url=http://localhost:4321/ --collect.numberOfRuns=1 --upload.target=filesystem --upload.outputDir=.lighthouseci/report` | Chrome launched and a local report was written. Redirected to `/es/`; performance 0.65 triggered the configured 0.75 warning threshold. No upload to temporary public storage was performed |
+| `npm test -- --reporter=dot` | Passed: 58/58 Playwright tests, including axe-core checks on 38 English/Spanish routes, chat state/keyboard behavior and Spanish browser-language redirection |
+| Local `lhci autorun` with filesystem output | Chrome launched and a local report was written. Successive local performance scores were 0.65, 0.68 and 0.70 against the configured 0.75 warning threshold. No upload to temporary public storage was performed |
 | Parse all `.github/workflows/*.yml` using the `yaml` parser | Passed: all nine workflow files parsed |
 | `git diff --check` | Passed at initial review; rerun before handoff |
 
-Lighthouse's score is one local run, not a production baseline. The weekly workflow's thresholds are advisory warnings, not gates.
+Latest local Lighthouse metrics: LCP 9.7 s, FCP 2.5 s, TBT 140 ms, with 452 ms estimated savings from render-blocking CSS; unused-JavaScript findings included Google Tag Manager. These single-run local measurements are variable and are not a production baseline. The weekly workflow's thresholds are advisory warnings, not gates.
 
 ## Risks and follow-up
 

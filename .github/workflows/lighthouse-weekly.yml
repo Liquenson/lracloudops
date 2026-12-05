@@ -28,6 +28,11 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Select the installed Playwright Chromium binary
+        run: |
+          chromium_path=$(node -e 'console.log(require("@playwright/test").chromium.executablePath())')
+          echo "CHROME_PATH=$chromium_path" >> "$GITHUB_ENV"
+
       - name: Run Lighthouse CI against production
         run: |
           npm run lhci -- \
@@ -41,7 +46,8 @@ jobs:
             --assert.assertions.categories:performance='["warn",{"minScore":0.80}]' \
             --assert.assertions.categories:accessibility='["warn",{"minScore":0.90}]' \
             --assert.assertions.categories:seo='["warn",{"minScore":0.90}]' \
-            --upload.target=temporary-public-storage
+            --upload.target=filesystem \
+            --upload.outputDir=.lighthouseci/report
 
       - name: Post results summary
         if: always()

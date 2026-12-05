@@ -128,7 +128,7 @@ const esUrl = isES
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
-    <script is:inline src="/js/lang-redirect.js"></script>
+    {currentPath === '/' && <script is:inline defer src="/js/lang-redirect.js"></script>}
 
     <!-- Google Analytics GA4 -->
     <script async is:inline src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
