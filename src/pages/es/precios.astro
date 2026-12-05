@@ -2,6 +2,9 @@
 import Layout from '../../layouts/Layout.astro'
 import Header from '../../components/layout/Header.astro'
 import Footer from '../../components/layout/Footer.astro'
+import { getStripePaymentLink } from '../../lib/payment-links'
+
+const retainerPaymentLink = getStripePaymentLink(import.meta.env.PUBLIC_STRIPE_RETAINER_PAYMENT_LINK)
 ---
 
 <Layout
@@ -30,7 +33,7 @@ import Footer from '../../components/layout/Footer.astro'
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;" class="grid-2">
           <div>
-            <label style="font-family:var(--font-body);font-size:0.875rem;font-weight:600;color:var(--color-text);display:block;margin-bottom:0.5rem;">Necesidad principal</label>
+            <label for="calc-need" style="font-family:var(--font-body);font-size:0.875rem;font-weight:600;color:var(--color-text);display:block;margin-bottom:0.5rem;">Necesidad principal</label>
             <select id="calc-need" style="width:100%;padding:0.625rem 0.875rem;font-family:var(--font-body);font-size:0.9375rem;color:var(--color-text);background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-md);outline:none;">
               <option value="audit">Auditoría de seguridad</option>
               <option value="cicd">Pipeline CI/CD</option>
@@ -40,7 +43,7 @@ import Footer from '../../components/layout/Footer.astro'
             </select>
           </div>
           <div>
-            <label style="font-family:var(--font-body);font-size:0.875rem;font-weight:600;color:var(--color-text);display:block;margin-bottom:0.5rem;">Número de repositorios</label>
+            <label for="calc-repos" style="font-family:var(--font-body);font-size:0.875rem;font-weight:600;color:var(--color-text);display:block;margin-bottom:0.5rem;">Número de repositorios</label>
             <select id="calc-repos" style="width:100%;padding:0.625rem 0.875rem;font-family:var(--font-body);font-size:0.9375rem;color:var(--color-text);background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-md);outline:none;">
               <option value="1">1 repositorio</option>
               <option value="2-5">2-5 repositorios</option>
@@ -165,16 +168,19 @@ import Footer from '../../components/layout/Footer.astro'
             ))}
           </ul>
           <div style="display:flex;flex-direction:column;gap:var(--space-3);margin-top:auto;">
-            <a href="https://buy.stripe.com/TU_LINK_REAL_RETAINER"
+            {retainerPaymentLink ? <a href={retainerPaymentLink}
               target="_blank"
               rel="noopener noreferrer"
               style="display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);background:var(--color-primary);color:#FFFFFF;padding:0.75rem var(--space-6);border-radius:var(--radius-md);font-family:var(--font-body);font-size:var(--text-md);font-weight:600;text-decoration:none;transition:background var(--transition-fast);"
               class="btn-hover-primary"
             >
               Suscribirse ahora →
-            </a>
+            </a> : <a href="/es/contacto?service=retainer"
+              style="display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);background:var(--color-primary);color:#FFFFFF;padding:0.75rem var(--space-6);border-radius:var(--radius-md);font-family:var(--font-body);font-size:var(--text-md);font-weight:600;text-decoration:none;"
+              class="btn-hover-primary"
+            >Contacta con nosotros sobre este plan →</a>}
             <p style="font-family:var(--font-body);font-size:var(--text-sm);color:var(--color-text-muted);text-align:center;margin:0;">
-              Pago seguro con Stripe · Cancela cuando quieras
+              {retainerPaymentLink ? 'Pago seguro con Stripe · Cancela cuando quieras' : 'Contáctanos para consultar disponibilidad y opciones de pago.'}
             </p>
           </div>
         </div>

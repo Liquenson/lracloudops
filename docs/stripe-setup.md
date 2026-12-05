@@ -1,56 +1,33 @@
-# Stripe Payment Links — Setup Guide
+# Stripe Payment Links — Configuration
 
-## Step 1 — Create Stripe account
-1. Go to https://stripe.com
-2. Sign up with info@lracloudops.com
-3. Complete business verification (solo practitioner)
-4. Add bank account for payouts
+Stripe Payment Links are public checkout URLs, not secret credentials. Configure them as build-time environment variables so pages never render a fabricated checkout button when a link is missing.
 
-## Step 2 — Create Payment Links
+## Products and required owner input
 
-### Infrastructure Security Audit — €199
-1. Stripe Dashboard → Payment Links → Create
-2. Product: "Infrastructure Security Audit"
-3. Price: €199 (one-time)
-4. Description: "Trivy + Checkov analysis of your GitHub repository. AI-generated remediation report delivered within 24 hours."
-5. After payment redirect: https://lracloudops.com/payment-success
-6. Copy link URL
+The current pricing pages describe two payment products:
 
-### Platform Retainer — €499/month
-1. Stripe Dashboard → Payment Links → Create
-2. Product: "Platform Retainer"
-3. Price: €499 (recurring monthly)
-4. Description: "Monthly security scans, infrastructure reviews, CI/CD audits and direct engineering access."
-5. After payment redirect: https://lracloudops.com/payment-success
-6. Copy link URL
+| Product | Current site price | Environment variable |
+|---|---:|---|
+| Infrastructure Security Audit | €249 one-time | `PUBLIC_STRIPE_AUDIT_PAYMENT_LINK` |
+| Platform Retainer | €699 monthly | `PUBLIC_STRIPE_RETAINER_PAYMENT_LINK` |
 
-## Step 3 — Replace placeholders in the code
+The owner must create or confirm the matching Payment Links in the Stripe Dashboard and provide their real `https://buy.stripe.com/...` URLs. Confirm currency, amount, recurring interval, tax settings and the post-checkout redirect to `https://lracloudops.com/payment-success` before configuring them. The repository does not contain real Payment Links, and none are invented here. The code only accepts HTTPS URLs on the exact `buy.stripe.com` host with a non-empty, non-placeholder path.
 
-Replace these strings in `src/pages/pricing.astro`, `src/pages/es/precios.astro`, `src/pages/services.astro` and `src/pages/es/servicios.astro`:
+## Configure the site
 
-| Placeholder | Replace with |
-|------------|-------------|
-| `https://buy.stripe.com/AUDIT_LINK` | Your audit payment link |
-| `https://buy.stripe.com/RETAINER_LINK` | Your retainer payment link |
-| `https://buy.stripe.com/CICD_LINK` | Your CI/CD payment link (optional — not wired into any page yet) |
+Set these variables in the Cloudflare Pages build environment (and in a local `.env` file when needed):
 
-## Step 4 — Configure Stripe webhook (optional, for automation)
-1. Stripe Dashboard → Developers → Webhooks → Add endpoint
-2. URL: https://lracloudops-webhook.liquenson-cloud.workers.dev/stripe
-3. Events: checkout.session.completed
-4. This triggers automatic Smart Scan after payment
+```text
+PUBLIC_STRIPE_AUDIT_PAYMENT_LINK=https://buy.stripe.com/<owner-provided-audit-link>
+PUBLIC_STRIPE_RETAINER_PAYMENT_LINK=https://buy.stripe.com/<owner-provided-retainer-link>
+```
 
-Note: this `/stripe` route does not exist yet in `workers/webhook/index.ts` — it only
-handles the contact-form POST today. Treat this step as a future enhancement, not
-something already wired up.
+These values are intentionally public and will be included in generated page HTML. Never put a Stripe secret key in a `PUBLIC_` variable. Without a valid value, the corresponding payment button is omitted and the page offers a contact route instead.
 
-## Payment methods enabled by default
-- Visa/Mastercard (EU & international)
-- SEPA Direct Debit (recommended for retainers)
-- Apple Pay / Google Pay
-- PayPal (enable in Stripe settings)
+## Test mode
 
-## Pricing in other currencies
-Stripe auto-converts. Set EUR as primary currency.
-UK clients pay in GBP equivalent.
-US clients pay in USD equivalent.
+Create test-mode Payment Links in Stripe and use those URLs in a non-production build environment. Verify checkout, amount, subscription cadence and redirect with Stripe test payment details. Do not copy test URLs into the production Pages environment. No Stripe API key or test credentials are needed by this static site.
+
+## Stripe webhooks
+
+The Cloudflare Worker currently handles contact and scan requests only. It has no `/stripe` route, signature verification, payment fulfilment or Stripe webhook automation. Do not configure Stripe to treat that Worker as a payment webhook. A future webhook implementation must verify Stripe's signature against the raw request body before triggering any fulfilment.

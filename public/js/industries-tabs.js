@@ -123,11 +123,18 @@
         : `Show ${btn.textContent?.trim()} slide`
       dot.setAttribute('aria-label', label)
       dot.style.cssText = `
-        width: 6px; height: 6px; border-radius: 50%;
+        display: grid; place-items: center;
+        width: 24px; height: 24px; min-width: 24px; min-height: 24px;
+        background: transparent; border: 0; cursor: pointer; padding: 0;
+      `
+      const indicator = document.createElement('span')
+      indicator.setAttribute('aria-hidden', 'true')
+      indicator.style.cssText = `
+        display: block; width: 6px; height: 6px; border-radius: 50%;
         background: ${i === 0 ? '#1A73E8' : '#DADCE0'};
-        border: none; cursor: pointer; padding: 0;
         transition: background 300ms ease, transform 300ms ease;
       `
+      dot.appendChild(indicator)
       dot.addEventListener('click', () => {
         const dir = i > current ? 'left' : 'right'
         goTo(i, dir)
@@ -140,8 +147,10 @@
     function updateDots() {
       const dots = Array.from(dotsContainer.querySelectorAll('button'))
       dots.forEach((dot, i) => {
-        dot.style.background = i === current ? '#1A73E8' : '#DADCE0'
-        dot.style.transform = i === current ? 'scale(1.4)' : 'scale(1)'
+        const indicator = dot.firstElementChild
+        if (!(indicator instanceof HTMLElement)) return
+        indicator.style.background = i === current ? '#1A73E8' : '#DADCE0'
+        indicator.style.transform = i === current ? 'scale(1.4)' : 'scale(1)'
       })
     }
 

@@ -2,8 +2,20 @@ name = "lracloudops-webhook"
 main = "index.ts"
 compatibility_date = "2026-01-01"
 
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "351"
+[ratelimits.simple]
+limit = 5
+period = 60
+
+[vars]
+TURNSTILE_EXPECTED_HOSTNAME = "lracloudops.com"
+
 # Secrets (set via `wrangler secret put`, not stored here):
 #   GITHUB_TOKEN     — token with actions:write on Liquenson/lracloudops,
 #                      used to dispatch the smart-scan.yml workflow.
 #   RESEND_API_KEY   — optional. When set, sends an internal alert email to
 #                      info@lracloudops.com each time a smart scan is triggered.
+#   TURNSTILE_SECRET_KEY — required to dispatch scans; validates one-use tokens.
+#   TURNSTILE_EXPECTED_HOSTNAME — required hostname returned by Siteverify.

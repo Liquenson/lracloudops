@@ -21,6 +21,7 @@
             name: formData.get('name') || '',
             email: formData.get('email') || '',
             github_repo: githubRepo,
+            turnstile_token: formData.get('turnstile_token') || '',
           }),
         })
       } catch {
