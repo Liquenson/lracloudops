@@ -12,6 +12,6 @@ export default defineConfig({
     timeout: 120_000,
   },
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: 'http://127.0.0.1:4321',
   },
 })

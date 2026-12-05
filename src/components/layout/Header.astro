@@ -7,25 +7,59 @@ const { lang = 'en', currentPath = Astro.url.pathname } = Astro.props
 const isES = lang === 'es'
 const base = isES ? '/es' : ''
 
-const navItems = isES
+const navGroups = isES
   ? [
-      { label: 'Proyectos', href: `${base}/proyectos` },
-      { label: 'Servicios', href: `${base}/servicios` },
-      { label: 'Precios', href: `${base}/precios` },
-      { label: 'Sobre nosotros', href: `${base}/sobre-nosotros` },
+      {
+        label: 'Servicios y soluciones',
+        items: [
+          { label: 'Servicios', href: `${base}/servicios` },
+          { label: 'Precios', href: `${base}/precios` },
+        ],
+      },
+      {
+        label: 'Proyectos y recursos',
+        items: [
+          { label: 'Proyectos', href: `${base}/proyectos` },
+          { label: 'Casos de uso', href: `${base}/casos-de-uso` },
+          { label: 'Plataforma Open Source', href: `${base}/open-source` },
+          { label: 'Seguridad', href: `${base}/seguridad` },
+        ],
+      },
+      {
+        label: 'Empresa',
+        items: [{ label: 'Sobre nosotros', href: `${base}/sobre-nosotros` }],
+      },
     ]
   : [
-      { label: 'Projects', href: '/projects' },
-      { label: 'Services', href: '/services' },
-      { label: 'Pricing', href: '/pricing' },
-      { label: 'About', href: '/about' },
+      {
+        label: 'Services & solutions',
+        items: [
+          { label: 'Services', href: '/services' },
+          { label: 'Pricing', href: '/pricing' },
+        ],
+      },
+      {
+        label: 'Projects & resources',
+        items: [
+          { label: 'Projects', href: '/projects' },
+          { label: 'Case studies', href: '/case-studies' },
+          { label: 'Open Source platform', href: '/open-source' },
+          { label: 'Security', href: '/security' },
+        ],
+      },
+      {
+        label: 'Company',
+        items: [{ label: 'About LRA CloudOps', href: '/about' }],
+      },
     ]
+
+const navItems = navGroups.flatMap((group) => group.items)
 
 const ctaLabel = isES ? 'Contactar' : 'Get in touch'
 const ctaHref = isES ? '/es/contacto' : '/contact'
 
 const isActive = (href: string) =>
-  currentPath === href || currentPath === href + '/'
+  currentPath === href || currentPath === href + '/' || currentPath.startsWith(href + '/')
 ---
 
 <header
@@ -51,28 +85,43 @@ const isActive = (href: string) =>
     </a>
 
     <nav
-      style="display: flex; align-items: center; gap: 0; margin-left: auto;"
       class="gc-nav"
+      aria-label={isES ? 'Navegación principal' : 'Primary navigation'}
     >
-      {
-        navItems.map((item) => (
-          <a
-            href={item.href}
-            style={`padding: 0 0.875rem; font-family: 'Red Hat Text', sans-serif; font-size: 0.9375rem; font-weight: ${isActive(item.href) ? '600' : '500'}; color: ${isActive(item.href) ? '#1A73E8' : '#5F6368'}; text-decoration: none; height: 64px; display: flex; align-items: center; border-bottom: 3px solid ${isActive(item.href) ? '#1A73E8' : 'transparent'}; transition: all 150ms ease; white-space: nowrap;`}
-            class="gc-nav-link"
-          >
-            {item.label}
-          </a>
-        ))
-      }
+      {navGroups.map((group) => (
+        <details
+          class:list={['nav-dropdown', group.items.some((item) => isActive(item.href)) && 'nav-dropdown--active']}
+          data-nav-dropdown
+        >
+          <summary class="nav-dropdown-trigger" aria-expanded="false">
+            {group.label}
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none">
+              <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </summary>
+          <div class="nav-dropdown-panel">
+            <p class="nav-dropdown-heading">{group.label}</p>
+            {group.items.map((item) => (
+              <a
+                href={item.href}
+                class="nav-dropdown-link"
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </details>
+      ))}
     </nav>
 
     <button
       id="mobile-menu-btn"
       style="display: none; width: 44px; height: 44px; align-items: center; justify-content: center; background: transparent; border: none; cursor: pointer; color: #202124; flex-shrink: 0;"
-      aria-label="Toggle navigation menu"
+      aria-label={isES ? 'Abrir menú de navegación' : 'Open navigation menu'}
       aria-expanded="false"
       aria-controls="mobile-overlay"
+      aria-haspopup="dialog"
     >
       <svg
         width="24"
@@ -90,7 +139,7 @@ const isActive = (href: string) =>
 
     <a
       href={isES ? '/es/auditoria' : '/audit'}
-      style="font-family:'Red Hat Text',sans-serif;font-size:0.875rem;font-weight:500;color:#1A73E8;text-decoration:none;white-space:nowrap;display:none;"
+      style="font-family:'Red Hat Text',sans-serif;font-size:0.875rem;font-weight:600;color:#1557B0;text-decoration:none;white-space:nowrap;display:none;"
       class="header-audit-link"
     >
       {isES ? 'Auditoría gratuita' : 'Free audit'}
@@ -98,7 +147,7 @@ const isActive = (href: string) =>
 
     <a
       href={ctaHref}
-      style="display: inline-flex; align-items: center; background: #1A73E8; color: #FFFFFF; padding: 0.5rem 1.25rem; border-radius: 4px; font-family: 'Red Hat Text', sans-serif; font-size: 0.875rem; font-weight: 500; text-decoration: none; white-space: nowrap; flex-shrink: 0;"
+      style="display: inline-flex; align-items: center; background: #1557B0; color: #FFFFFF; padding: 0.625rem 1.25rem; border-radius: 2px; font-family: 'Red Hat Text', sans-serif; font-size: 0.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; flex-shrink: 0; min-height: 44px;"
       class="header-cta"
     >
       {ctaLabel}
@@ -108,10 +157,14 @@ const isActive = (href: string) =>
 
 <div
   id="mobile-overlay"
-  style="display: none; position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.5);"
+  style="display: none; position: fixed; inset: 0; z-index: 1100; background: rgba(0,0,0,0.5);"
+  role="dialog"
+  aria-modal="true"
+  aria-label={isES ? 'Menú de navegación' : 'Navigation menu'}
+  aria-hidden="true"
 >
   <div
-    style="position: absolute; top: 0; right: 0; width: 280px; height: 100%; background: #FFFFFF; padding: 1.5rem; box-shadow: -4px 0 24px rgba(0,0,0,0.15); display: flex; flex-direction: column;"
+    style="position: absolute; top: 0; right: 0; width: min(320px, 100vw); height: 100%; height: 100dvh; overflow-y: auto; background: #FFFFFF; padding: 1.5rem; box-shadow: -4px 0 24px rgba(0,0,0,0.15); display: flex; flex-direction: column;"
   >
     <div
       style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;"
@@ -126,7 +179,7 @@ const isActive = (href: string) =>
       <button
         id="mobile-close"
         style="background: transparent; border: none; cursor: pointer; color: #5F6368; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; margin: -0.5rem -0.5rem -0.5rem 0;"
-        aria-label="Close menu"
+        aria-label={isES ? 'Cerrar menú' : 'Close menu'}
       >
         <svg
           width="24"
@@ -141,21 +194,28 @@ const isActive = (href: string) =>
         </svg>
       </button>
     </div>
-    <nav style="display: flex; flex-direction: column; gap: 0.25rem; flex: 1;">
+    <nav aria-label={isES ? 'Navegación móvil' : 'Mobile navigation'} style="display: flex; flex-direction: column; gap: 0.25rem; flex: 1;">
       {
         navItems.map((item) => (
           <a
             href={item.href}
-            style={`padding: 0.75rem; font-family: 'Red Hat Text', sans-serif; font-size: 1rem; font-weight: ${isActive(item.href) ? '600' : '500'}; color: ${isActive(item.href) ? '#1A73E8' : '#202124'}; border-radius: 6px; text-decoration: none; display: block; background: ${isActive(item.href) ? '#E8F0FE' : 'transparent'};`}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            style={`padding: 0.75rem; min-height: 44px; font-family: 'Red Hat Text', sans-serif; font-size: 1rem; font-weight: ${isActive(item.href) ? '600' : '500'}; color: ${isActive(item.href) ? '#1557B0' : '#202124'}; border-radius: 2px; text-decoration: none; display: flex; align-items: center; background: ${isActive(item.href) ? '#E8F0FE' : 'transparent'};`}
           >
             {item.label}
           </a>
         ))
       }
+      <a
+        href={isES ? '/es/auditoria' : '/audit'}
+        style="padding: 0.75rem; font-family: 'Red Hat Text', sans-serif; font-size: 1rem; font-weight: 500; color: #1557B0; border-radius: 6px; text-decoration: none; display: block;"
+      >
+        {isES ? 'Auditoría gratuita' : 'Free audit'}
+      </a>
     </nav>
     <a
       href={ctaHref}
-      style="display: block; text-align: center; padding: 0.75rem; font-family: 'Red Hat Text', sans-serif; font-weight: 600; color: #FFFFFF; background: #1A73E8; border-radius: 6px; text-decoration: none; margin-top: 1rem;"
+      style="display: flex; align-items: center; justify-content: center; min-height: 44px; text-align: center; padding: 0.75rem; font-family: 'Red Hat Text', sans-serif; font-weight: 600; color: #FFFFFF; background: #1557B0; border-radius: 2px; text-decoration: none; margin-top: 1rem;"
     >
       {ctaLabel}
     </a>
@@ -187,10 +247,82 @@ const isActive = (href: string) =>
     }
   }
 
-  .gc-nav-link:hover {
-    border-bottom-color: #1a73e8 !important;
-    color: #1a73e8 !important;
+  .gc-nav {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    margin-left: auto;
+    height: 100%;
   }
+
+  .nav-dropdown {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .nav-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0 0.75rem;
+    min-height: 44px;
+    color: #202124;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    list-style: none;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+
+  .nav-dropdown-trigger::-webkit-details-marker { display: none; }
+  .nav-dropdown--active > .nav-dropdown-trigger,
+  .nav-dropdown-trigger:hover,
+  .nav-dropdown[open] > .nav-dropdown-trigger {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+  }
+
+  .nav-dropdown-panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% - 1px);
+    left: 0;
+    min-width: 250px;
+    padding: 1.25rem 1.25rem 1rem;
+    background: #FFFFFF;
+    border: 1px solid var(--color-border);
+    border-top: 2px solid var(--color-primary);
+  }
+
+  .nav-dropdown-heading {
+    padding: 0 0.625rem 0.75rem;
+    margin-bottom: 0.35rem;
+    color: var(--color-text-secondary);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .nav-dropdown-link {
+    display: block;
+    padding: 0.625rem;
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .nav-dropdown-link:hover,
+  .nav-dropdown-link[aria-current="page"] {
+    color: var(--color-primary);
+    background: var(--color-primary-light);
+  }
+
+  .nav-dropdown-link:focus-visible { outline-offset: -2px; }
 
   .header-audit-link:hover {
     text-decoration: underline !important;
