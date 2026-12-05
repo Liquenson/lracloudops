@@ -2,7 +2,7 @@ name: Build & Validate
 
 on:
   push:
-    branches: [main, v3/clean-slate]
+    branches: [main, v3/clean-slate, feat/corporate-website-redesign]
   pull_request:
     branches: [main]
 
