@@ -34,7 +34,10 @@ jobs:
       - name: Verify GitHub API token availability
         env:
           GITHUB_TOKEN: ${{ secrets.LRA_GITHUB_TOKEN }}
-        run: node -e "console.log(process.env.GITHUB_TOKEN ? 'GitHub API token configured' : 'GitHub API token unavailable; static project fallbacks remain enabled')"
+        run: >-
+          node -e 'console.log(process.env.GITHUB_TOKEN
+          ? "GitHub API token configured"
+          : "GitHub API token unavailable; static project fallbacks remain enabled")'
 
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
