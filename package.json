@@ -43,7 +43,7 @@
     "eslint-plugin-astro": "^1.7.0",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^0.14.1",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "simple-icons": "^16.38.1",
     "svgo": "^4.1.0",
     "typescript": "^6.0.3"
