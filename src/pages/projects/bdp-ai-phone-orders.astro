@@ -1,0 +1,37 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Header from '../../components/layout/Header.astro'
+import Footer from '../../components/layout/Footer.astro'
+
+---
+<Layout
+  title="BDP AI Phone Orders — LRA CloudOps"
+  description="FastAPI backend for managing restaurant phone orders, with PostgreSQL persistence and a Retell order intake endpoint."
+  lang="en"
+>
+  <Header lang="en" currentPath={Astro.url.pathname} />
+  <main style="max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem;">
+    <nav aria-label="Breadcrumb" style="font-size: 0.875rem; margin-bottom: 2rem;">
+      <a href="/projects">Projects</a> / <span aria-current="page">BDP AI Phone Orders</span>
+    </nav>
+    <p style="font-size: 0.75rem; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.08em;">AI &amp; Voice · PoC</p>
+    <h1 style="font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); color: var(--color-text);">BDP AI Phone Orders</h1>
+    <p style="font-size: 1.125rem; line-height: 1.7; color: var(--color-text-secondary);">
+      A FastAPI service for receiving and managing restaurant phone orders. It stores orders in PostgreSQL, exposes authenticated order-management endpoints, and accepts orders from Retell.
+    </p>
+    <h2>Current capabilities</h2>
+    <ul>
+      <li>Order creation, lookup, listing, and controlled status updates.</li>
+      <li>Retell order intake with shared-token authentication and idempotency.</li>
+      <li>PostgreSQL persistence and Alembic schema migrations.</li>
+    </ul>
+    <h2>Production status</h2>
+    <p>
+      The BDP system integration and production hosting are not yet complete. The Retell endpoint still needs validation against the provider's production webhook contract.
+    </p>
+    <p style="margin-top: 2rem;">
+      <a href="https://github.com/lra-cloud-ops/bdp-ai-phone-orders" target="_blank" rel="noopener noreferrer">Explore the source on GitHub →</a>
+    </p>
+  </main>
+  <Footer lang="en" />
+</Layout>
