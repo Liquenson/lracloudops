@@ -18,6 +18,7 @@ const MATURITY_BADGES: Record<string, { label: string; color: string; bg: string
   'aws-terraform-devops': { label: 'Core Platform', color: '#137333', bg: '#E6F4EA' },
   'k8s-on-premise': { label: 'Supporting', color: '#1A73E8', bg: '#E8F0FE' },
   'aws-devops-agent': { label: 'Lab', color: '#F29900', bg: '#FFF8E1' },
+  'bdp-ai-phone-orders': { label: 'PoC', color: '#F29900', bg: '#FFF8E1' },
 }
 
 const PROJECT_CONNECTIONS = [
@@ -96,6 +97,23 @@ const PROJECT_DEFAULTS = [
       { label: 'CNI', value: 'Calico' },
     ],
   },
+  {
+    name: 'bdp-ai-phone-orders',
+    slug: 'bdp-ai-phone-orders',
+    category: 'AI & Voice',
+    color: '#1A73E8',
+    desc: 'FastAPI service for receiving and managing restaurant phone orders, with PostgreSQL persistence and a Retell order intake endpoint.',
+    tags: ['Python', 'FastAPI', 'PostgreSQL', 'Retell', 'Alembic'],
+    status: 'PoC',
+    statusColor: '#F29900',
+    githubHref: 'https://github.com/lra-cloud-ops/bdp-ai-phone-orders',
+    stats: [
+      { label: 'API', value: 'FastAPI' },
+      { label: 'Voice', value: 'Retell' },
+      { label: 'Database', value: 'PostgreSQL' },
+      { label: 'BDP', value: 'Pending' },
+    ],
+  },
 ] as const
 
 const STATUS_COLORS: Record<string, string> = {
@@ -142,7 +160,7 @@ const totalCommitsDisplay = liveCommitTotal > 0 ? `${liveCommitTotal}+` : '121+'
 
 <Layout
   title="Open Source Platform — LRA CloudOps"
-  description="Four open source projects. Four Platform Engineering capabilities — Infrastructure as Code, Kubernetes, GitOps and AI orchestration."
+  description="Five open source projects. Five Platform Engineering capabilities — Infrastructure as Code, Kubernetes, GitOps and AI orchestration."
   lang="en"
 >
   <Header lang="en" currentPath={Astro.url.pathname} />
@@ -162,7 +180,7 @@ const totalCommitsDisplay = liveCommitTotal > 0 ? `${liveCommitTotal}+` : '121+'
       <h1
         style="font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: var(--color-text); margin-bottom: 0.75rem;"
       >
-        Four capabilities. One platform.
+        Five capabilities. One platform.
       </h1>
       <p
         style="font-family: var(--font-body); font-size: 1.0625rem; color: var(--color-text-secondary); max-width: 560px;"
@@ -179,7 +197,7 @@ const totalCommitsDisplay = liveCommitTotal > 0 ? `${liveCommitTotal}+` : '121+'
       <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
         <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
           {[
-            { value: '4', label: 'open source projects' },
+            { value: '5', label: 'open source projects' },
             { value: totalCommitsDisplay, label: 'commits' },
             { value: '51', label: 'tests' },
           ].map(({ value, label }) => (
